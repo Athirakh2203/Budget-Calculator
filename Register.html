@@ -108,9 +108,9 @@
   <script>
     function register() {
       const userDetails = {
-        username: name.value,
-        email: email.value,
-        password: pass.value,
+        username: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        password:document.getElementById('pass').value,
       };
 
       if (userDetails.username === "" || userDetails.email === "" || userDetails.password === "") {

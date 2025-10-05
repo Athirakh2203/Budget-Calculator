@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Calculator</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #4b1d3f, #c94b7b, #a47551);
+      background-size: 400% 400%;
+      animation: gradientMove 12s ease infinite;
+      min-height: 100vh;
+      color: #fff;
+      font-family: "Poppins", sans-serif;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .profile-pic {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #fff;
+      box-shadow: 0 0 8px rgba(255,255,255,0.2);
+    }
+
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #a23b72;
+      border: none;
+      color: #fff;
+      border-radius: 30px;
+      padding: 8px 18px;
+      transition: 0.3s;
+    }
+    .logout-btn:hover {
+      background: #c94b7b;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      transition: transform 0.3s;
+    }
+    .card:hover {
+      transform: scale(1.02);
+    }
+
+    input.form-control {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+    }
+    input::placeholder {
+      color: #e6e6e6;
+    }
+
+    .btn {
+      border-radius: 30px;
+    }
+
+    .balance-box {
+      background: #e63946;
+      border-top-left-radius: 15px;
+      border-bottom-left-radius: 15px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .spent-box {
+      background: #8d0801;
+      border-top-right-radius: 15px;
+      border-bottom-right-radius: 15px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .clear-btn {
+      background: #f6bd60;
+      border: none;
+      color: #000;
+      border-radius: 30px;
+      font-weight: 600;
+    }
+
+    .hidden-section {
+      display: none;
+    }
+
+    footer {
+      margin-top: 80px;
+      background: rgba(0,0,0,0.4);
+      padding: 30px 0;
+      text-align: center;
+      color: #f5e9e2;
+      border-top: 1px solid rgba(255,255,255,0.2);
+    }
+    footer p {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-4 position-relative">
+    <div class="d-flex align-items-center">
+      <div class="profile-pic me-3">👤</div>
+      <h4 class="fw-bold" id="usernameDisplay">Welcome Back!</h4>
+    </div>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </div>
+  <div class="text-center mb-4">
+    <h2 class="fw-bold display-6">💰 Smart Budget Calculator</h2>
+    <p class="text-light">Track, save, and visualize your spending beautifully.</p>
+  </div>
+
+  <div class="container">
+    <div class="card shadow-sm mb-4 p-4">
+      <h5 class="fw-bold text-warning mb-3">➕ Add Money</h5>
+      <div class="row g-3">
+        <div class="col-md-5">
+          <input type="text" class="form-control" placeholder="Enter Income Type" id="incomeType">
+        </div>
+        <div class="col-md-5">
+          <input type="number" class="form-control" placeholder="Enter Amount" id="incomeAmount">
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-warning text-dark w-100" id="addIncomeBtn">Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="card p-4">
+          <h5 class="fw-bold text-info mb-3">💸 Expense</h5>
+          <input type="text" class="form-control mb-2" placeholder="Expense Type" id="expenseType">
+          <input type="number" class="form-control mb-3" placeholder="Amount" id="expenseAmount">
+          <button class="btn btn-outline-light w-100" id="addExpenseBtn">Submit</button>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="d-flex card-balance">
+          <div class="balance-box flex-fill p-4">
+            <h6>Balance</h6>
+            <h3 id="balance">0 Rs</h3>
+          </div>
+          <div class="spent-box flex-fill p-4">
+            <h6>Spent</h6>
+            <h3 id="spent">0 Rs</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mb-4">
+      <a href="javascript:void(0)" id="toggleBtn" class="text-light text-decoration-underline me-3">View More</a>
+      <button class="btn clear-btn ms-2" id="clearBtn">Clear All ✏️</button>
+    </div>
+    <div id="detailsSection" class="hidden-section">
+      <h4 class="fw-bold text-center mb-3 text-light">📊 Income & Expense Details</h4>
+      <div class="row mb-5">
+        <div class="col-md-6">
+          <div class="card p-3">
+            <h5 class="text-warning">Income</h5>
+            <table class="table table-dark table-hover">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Balance</th>
+                  <th>Date & Time</th>
+                </tr>
+              </thead>
+              <tbody id="incomeTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card p-3">
+            <h5 class="text-danger">Expense</h5>
+            <table class="table table-dark table-hover">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Balance</th>
+                  <th>Date & Time</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <p>© 2025 Smart Budget — Manage your money smartly 💡</p>
+    <p>Follow us on 
+      <a href="#" class="text-decoration-none text-light">Instagram</a> | 
+      <a href="#" class="text-decoration-none text-light">Twitter</a> | 
+      <a href="#" class="text-decoration-none text-light">LinkedIn</a>
+    </p>
+  </footer>
+<script>
+  const UI = {
+    usernameDisplay: document.getElementById("usernameDisplay"),
+    logoutBtn: document.getElementById("logoutBtn"),
+    addIncomeBtn: document.getElementById("addIncomeBtn"),
+    addExpenseBtn: document.getElementById("addExpenseBtn"),
+    clearBtn: document.getElementById("clearBtn"),
+    toggleBtn: document.getElementById("toggleBtn"),
+    detailsSection: document.getElementById("detailsSection"),
+    incomeType: document.getElementById("incomeType"),
+    incomeAmount: document.getElementById("incomeAmount"),
+    expenseType: document.getElementById("expenseType"),
+    expenseAmount: document.getElementById("expenseAmount"),
+    incomeTable: document.getElementById("incomeTable"),
+    expenseTable: document.getElementById("expenseTable"),
+    balanceDisplay: document.getElementById("balance"),
+    spentDisplay: document.getElementById("spent"),
+  };
+  const currentUser = localStorage.getItem("loggedInUser");
+UI.usernameDisplay.textContent = currentUser
+  ? `Welcome back, ${currentUser}! 👋`
+  : "Welcome, Guest!";
+
+  let incomeList = JSON.parse(localStorage.getItem("incomeList")) || [];
+  let expenseList = JSON.parse(localStorage.getItem("expenseList")) || [];
+  let balance = parseFloat(localStorage.getItem("balance")) || 0;
+  let spent = parseFloat(localStorage.getItem("spent")) || 0;
+
+  updateDisplay();
+  UI.addIncomeBtn.addEventListener("click", () => {
+    const type = UI.incomeType.value.trim();
+    const amount = parseFloat(UI.incomeAmount.value);
+
+    if (!type || isNaN(amount) || amount <= 0) {
+      alert("Please enter valid income details.");
+      return;
+    }
+
+    const entry = {
+      type,
+      amount,
+      balance: balance + amount,
+      date: new Date().toLocaleString(),
+    };
+
+    incomeList.push(entry);
+    balance += amount;
+    saveData();
+    updateDisplay();
+    UI.incomeType.value = "";
+    UI.incomeAmount.value = "";
+  });
+
+
+  UI.addExpenseBtn.addEventListener("click", () => {
+    const type = UI.expenseType.value.trim();
+    const amount = parseFloat(UI.expenseAmount.value);
+
+    if (!type || isNaN(amount) || amount <= 0) {
+      alert("Please enter valid expense details.");
+      return;
+    }
+
+    if (amount > balance) {
+      alert("Insufficient balance!");
+      return;
+    }
+
+    const entry = {
+      type,
+      amount,
+      balance: balance - amount,
+      date: new Date().toLocaleString(),
+    };
+
+    expenseList.push(entry);
+    balance -= amount;
+    spent += amount;
+    saveData();
+    updateDisplay();
+    UI.expenseType.value = "";
+    UI.expenseAmount.value = "";
+  });
+
+  UI.toggleBtn.addEventListener("click", () => {
+    const show = UI.detailsSection.style.display !== "block";
+    UI.detailsSection.style.display = show ? "block" : "none";
+    UI.toggleBtn.textContent = show ? "Hide Details" : "View More";
+  });
+
+  UI.clearBtn.addEventListener("click", () => {
+    if (confirm("Are you sure you want to clear all data?")) {
+      incomeList = [];
+      expenseList = [];
+      balance = 0;
+      spent = 0;
+      saveData();
+      updateDisplay();
+    }
+  });
+
+  UI.logoutBtn.addEventListener("click", () => {
+    localStorage.removeItem("loggedInUser");
+    alert("You have been logged out!");
+    window.location.href = "login.html";
+  });
+
+  function updateDisplay() {
+    UI.balanceDisplay.textContent = `${balance.toFixed(2)} Rs`;
+    UI.spentDisplay.textContent = `${spent.toFixed(2)} Rs`;
+
+    UI.incomeTable.innerHTML = incomeList
+      .map(
+        (i) => `
+        <tr>
+          <td>${i.type}</td>
+          <td>${i.amount}</td>
+          <td>${i.balance}</td>
+          <td>${i.date}</td>
+        </tr>`
+      )
+      .join("");
+
+    UI.expenseTable.innerHTML = expenseList
+      .map(
+        (e) => `
+        <tr>
+          <td>${e.type}</td>
+          <td>${e.amount}</td>
+          <td>${e.balance}</td>
+          <td>${e.date}</td>
+        </tr>`
+      )
+      .join("");
+  }
+
+  function saveData() {
+    localStorage.setItem("incomeList", JSON.stringify(incomeList));
+    localStorage.setItem("expenseList", JSON.stringify(expenseList));
+    localStorage.setItem("balance", balance);
+    localStorage.setItem("spent", spent);
+  }
+</script>
+
+</body>
+</html>
